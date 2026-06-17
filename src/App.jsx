@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   Mail,
@@ -25,6 +25,64 @@ const staggerContainer = {
     opacity: 1,
     transition: { staggerChildren: 0.2 }
   }
+};
+
+const CustomCursor = () => {
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [hidden, setHidden] = useState(true);
+  const [hovered, setHovered] = useState(false);
+
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      setPosition({ x: e.clientX, y: e.clientY });
+      setHidden(false); // Only show cursor when the mouse actually moves
+    };
+
+    const handleMouseEnter = () => setHidden(false);
+    const handleMouseLeave = () => setHidden(true);
+
+    const handleMouseOver = (e) => {
+      const target = e.target;
+      if (!target) return;
+      
+      const isHoverable = 
+        target.tagName === 'A' || 
+        target.tagName === 'BUTTON' || 
+        target.closest('a') || 
+        target.closest('button') || 
+        target.classList.contains('glass-card') || 
+        target.closest('.glass-card') ||
+        target.classList.contains('social-link') ||
+        target.closest('.social-link') ||
+        target.classList.contains('nav-link') ||
+        target.closest('.nav-link') ||
+        target.classList.contains('btn') ||
+        target.closest('.btn');
+      
+      setHovered(!!isHoverable);
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseenter', handleMouseEnter);
+    document.addEventListener('mouseleave', handleMouseLeave);
+    document.addEventListener('mouseover', handleMouseOver);
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseenter', handleMouseEnter);
+      document.removeEventListener('mouseleave', handleMouseLeave);
+      document.removeEventListener('mouseover', handleMouseOver);
+    };
+  }, []);
+
+  if (hidden) return null;
+
+  return (
+    <div 
+      className={`custom-cursor ${hovered ? 'hovered' : ''}`}
+      style={{ left: `${position.x}px`, top: `${position.y}px` }}
+    />
+  );
 };
 
 function App() {
@@ -64,16 +122,19 @@ function App() {
 
   return (
     <div className="app-container">
+      <CustomCursor />
 
       {/* Navigation */}
       <nav className="navbar">
-        <div className="nav-brand gradient-text">&lt;Athira.dev /&gt;</div>
+        <div className="navbar-container container">
+          <div className="nav-brand gradient-text">&lt;Athira.dev /&gt;</div>
 
-        <div className="nav-links">
-          <a href="#about" className="nav-link">About</a>
-          <a href="#experience" className="nav-link">Experience</a>
-          <a href="#projects" className="nav-link">Projects</a>
-          <a href="#contact" className="nav-link">Contact</a>
+          <div className="nav-links">
+            <a href="#about" className="nav-link">About</a>
+            <a href="#experience" className="nav-link">Experience</a>
+            <a href="#projects" className="nav-link">Projects</a>
+            <a href="#contact" className="nav-link">Contact</a>
+          </div>
         </div>
       </nav>
 
@@ -357,7 +418,7 @@ function App() {
             viewport={{ once: true, margin: "-100px" }}
             variants={fadeIn}
             className="glass-card"
-            style={{ textAlign: 'center', padding: '2.5rem 2rem' }}
+            style={{ textAlign: 'center', padding: '2rem 1.5rem' }}
           >
 
             <h2
@@ -370,10 +431,10 @@ function App() {
             <p
               style={{
                 color: 'var(--text-secondary)',
-                maxWidth: '650px',
-                margin: '0 auto 2rem',
-                fontSize: '1.4rem',
-                lineHeight: '1.8'
+                maxWidth: '600px',
+                margin: '0 auto 1.5rem',
+                fontSize: '1.05rem',
+                lineHeight: '1.6'
               }}
             >
               I'm currently looking for new opportunities.
@@ -384,15 +445,15 @@ function App() {
             <a
               href="mailto:ksathira3062@gmail.com"
               className="btn btn-primary"
-              style={{ marginBottom: '2rem' }}
+              style={{ marginBottom: '1.5rem' }}
             >
-              Say Hello <Mail size={20} />
+              Say Hello <Mail size={18} />
             </a>
 
             <div className="contact-info">
               <p>
                 <Phone
-                  size={16}
+                  size={14}
                   style={{
                     display: 'inline',
                     verticalAlign: 'middle',
@@ -404,7 +465,7 @@ function App() {
 
               <p>
                 <Mail
-                  size={16}
+                  size={14}
                   style={{
                     display: 'inline',
                     verticalAlign: 'middle',
